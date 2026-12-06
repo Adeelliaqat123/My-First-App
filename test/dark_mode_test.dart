@@ -20,7 +20,37 @@ Widget darkApp(Widget screen) => AuthScope(
 
 void main() {
   setUpAll(loadTestFonts);
-  tearDown(() => AppSettings.instance.setThemeMode(ThemeMode.light));
+  tearDown(() {
+    AppSettings.instance.setThemeMode(ThemeMode.light);
+    AppSettings.instance.setTextSize(AppTextSize.standard);
+  });
+
+  testWidgets('Text size setting scales text across the app', (tester) async {
+    viewport(tester);
+    final s = DemoStore(includeFixtures: true);
+    addTearDown(s.dispose);
+    await tester.pumpWidget(
+      ListenableBuilder(
+        listenable: AppSettings.instance,
+        builder: (context, _) => AuthScope(
+          service: FakeAuthService(),
+          child: MaterialApp(
+            theme: andazTheme(),
+            builder: AppSettings.instance.applyTextSize,
+            home: SettingsScreen(store: s),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Large'));
+    await tester.tap(find.text('Large'));
+    await tester.pumpAndSettle();
+    expect(AppSettings.instance.textSize, AppTextSize.large);
+    final context = tester.element(find.text('Text size'));
+    expect(MediaQuery.textScalerOf(context).scale(10), closeTo(11.5, .01));
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('Settings switches the app theme immediately', (tester) async {
     viewport(tester);

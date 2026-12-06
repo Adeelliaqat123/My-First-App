@@ -28,6 +28,7 @@ class AndazApp extends StatelessWidget {
       theme: andazTheme(),
       darkTheme: andazDarkTheme(),
       themeMode: AppSettings.instance.themeMode,
+      builder: AppSettings.instance.applyTextSize,
       home: const SplashScreen(),
     ),
   );

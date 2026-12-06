@@ -57,6 +57,21 @@ class SettingsScreen extends StatelessWidget {
                     style: TextStyle(fontSize: 10, color: AndazColors.muted),
                   ),
                   const Divider(height: 28),
+                  const Text(
+                    'Text size',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 14),
+                  SegmentedButton<AppTextSize>(
+                    segments: [
+                      for (final size in AppTextSize.values)
+                        ButtonSegment(value: size, label: Text(size.label)),
+                    ],
+                    selected: {AppSettings.instance.textSize},
+                    onSelectionChanged: (sizes) =>
+                        AppSettings.instance.setTextSize(sizes.first),
+                  ),
+                  const Divider(height: 28),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: const Text(
@@ -69,7 +84,7 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     onTap: () => previewMessage(
                       context,
-                      'English is the available language in this session.',
+                      'English is the available language.',
                     ),
                   ),
                 ],
