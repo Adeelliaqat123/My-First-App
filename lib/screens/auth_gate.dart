@@ -3,10 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
+import '../services/notification_service.dart';
 import '../data/demo_store.dart';
 import 'admin_dashboard_screen.dart';
 import 'home_screen.dart';
 import 'login_screen.dart';
+import 'notifications_screen.dart';
+import 'order_tracking_screen.dart';
 
 /// A routing boundary, not an additional designed screen.
 class AuthGate extends StatefulWidget {
@@ -103,10 +106,54 @@ class _AccountAccessState extends State<_AccountAccess> {
     ..email = widget.user.email;
   bool _wasAdmin = false;
   bool? _catalogAdmin;
+  StreamSubscription<String?>? _notificationTaps;
   @override
   void dispose() {
+    _notificationTaps?.cancel();
     _store.dispose();
     super.dispose();
+  }
+
+  void _applyNotificationPreferences() => unawaited(
+    NotificationService.instance.applyPreferences(
+      uid: widget.user.uid,
+      pushEnabled: _store.notificationsEnabled,
+      offersEnabled: _store.offersEnabled,
+    ),
+  );
+
+  /// Phone notifications: order updates, preferences and tap handling.
+  void _connectNotifications() {
+    _store.onOrderUpdate = (notice) => unawaited(
+      NotificationService.instance.show(
+        title: notice.title,
+        body: notice.body,
+        payload: notice.entityId,
+      ),
+    );
+    _store.onNotificationPreferencesChanged = _applyNotificationPreferences;
+    _notificationTaps ??= NotificationService.instance.taps.listen(
+      _openNotification,
+    );
+    final pending = NotificationService.instance.takePendingTap();
+    if (pending != null) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _openNotification(pending),
+      );
+    }
+  }
+
+  /// A tapped notification opens its order, or the inbox otherwise.
+  void _openNotification(String? orderId) {
+    if (!mounted) return;
+    final order = _store.orders.where((o) => o.id == orderId).firstOrNull;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => order == null
+            ? NotificationsScreen(store: _store)
+            : OrderTrackingScreen(order: order, store: _store),
+      ),
+    );
   }
 
   @override
@@ -181,7 +228,14 @@ class _AccountAccessState extends State<_AccountAccess> {
         final profile = widget.service.profileRepository(widget.user.uid);
         if (profile != null) _store.connectProfile(profile);
         final settings = widget.service.settingsStorage;
-        if (settings != null) unawaited(_store.connectSettings(settings));
+        if (settings != null) {
+          _connectNotifications();
+          unawaited(
+            _store
+                .connectSettings(settings)
+                .then((_) => _applyNotificationPreferences()),
+          );
+        }
       }
       if (allowed) return AdminDashboardScreen(store: _store);
       return HomeScreen(

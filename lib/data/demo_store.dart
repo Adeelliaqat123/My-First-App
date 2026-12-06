@@ -402,6 +402,12 @@ class DemoStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Called for each order-status notice (used for phone notifications).
+  void Function(DemoNotice notice)? onOrderUpdate;
+
+  /// Called when a notification switch in Settings changes.
+  void Function()? onNotificationPreferencesChanged;
+
   /// Customers get an in-app notice when the store changes an order status.
   void _noticeStatusChanges(
     List<DemoOrder> orders,
@@ -411,16 +417,15 @@ class DemoStore extends ChangeNotifier {
     for (final order in orders) {
       final before = previous[order.id];
       if (before == null || before == order.status) continue;
-      _notices.insert(
-        0,
-        DemoNotice(
-          id: 'status-${order.id}-${order.status.name}',
-          title: 'Order ${order.status.label.toLowerCase()}',
-          body: '${order.id} is now ${order.status.label.toLowerCase()}.',
-          type: DemoNoticeType.order,
-          entityId: order.id,
-        ),
+      final notice = DemoNotice(
+        id: 'status-${order.id}-${order.status.name}',
+        title: 'Order ${order.status.label.toLowerCase()}',
+        body: '${order.id} is now ${order.status.label.toLowerCase()}.',
+        type: DemoNoticeType.order,
+        entityId: order.id,
       );
+      _notices.insert(0, notice);
+      if (notificationsEnabled) onOrderUpdate?.call(notice);
     }
   }
   StreamSubscription<List<CatalogRecord>>? _catalogSubscription;
@@ -635,6 +640,7 @@ class DemoStore extends ChangeNotifier {
   void setOffers(bool value) {
     offersEnabled = value;
     _persistSetting('offers', value);
+    onNotificationPreferencesChanged?.call();
     notifyListeners();
   }
 
@@ -1022,6 +1028,7 @@ class DemoStore extends ChangeNotifier {
   void setNotifications(bool enabled) {
     notificationsEnabled = enabled;
     _persistSetting('notifications', enabled);
+    onNotificationPreferencesChanged?.call();
     notifyListeners();
   }
 }

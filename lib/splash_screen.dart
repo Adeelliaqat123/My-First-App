@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'services/supabase_service.dart';
 import 'services/app_settings.dart';
+import 'services/notification_service.dart';
 import 'services/profile_repository.dart';
 
 import 'screens/auth_gate.dart';
@@ -14,6 +15,7 @@ Future<void> main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await SupabaseService.initialize();
   await AppSettings.instance.load(PreferencesSettings());
+  await NotificationService.instance.initialize();
   runApp(const AndazApp());
 }
 

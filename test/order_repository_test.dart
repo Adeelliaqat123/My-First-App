@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:andaz_store/data/demo_extras.dart';
 import 'package:andaz_store/data/demo_order.dart';
 import 'package:andaz_store/data/demo_store.dart';
 import 'package:andaz_store/services/order_repository.dart';
@@ -114,6 +115,8 @@ void main() {
       store.dispose();
       repo.changes.close();
     });
+    final phone = <DemoNotice>[];
+    store.onOrderUpdate = phone.add;
     store.connectOrders(repo);
     store.addToCart(store.products.first, store.products.first.sizes.first, 1);
     final order = store.createDemoOrder(_delivery);
@@ -133,6 +136,7 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(store.notices.length, before + 1);
     expect(store.notices.first.title, 'Order shipped');
+    expect(phone.single.entityId, order.id);
   });
 
   test('A refused order stays visible and can be retried', () async {

@@ -130,7 +130,7 @@ class SettingsScreen extends StatelessWidget {
                       style: TextStyle(fontSize: 13),
                     ),
                     subtitle: const Text(
-                      'Saved on this device · Push delivery is not connected yet',
+                      'Order updates and offers on this phone',
                       style: TextStyle(fontSize: 10),
                     ),
                     value: store.notificationsEnabled,

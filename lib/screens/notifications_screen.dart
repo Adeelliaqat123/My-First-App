@@ -195,7 +195,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 ),
               ),
               const Text(
-                'Notifications · Push messaging is not connected.',
+                'Notifications · Offers arrive by push (Firebase Cloud Messaging); order updates also appear on your phone.',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 10, color: AndazColors.muted),
               ),
