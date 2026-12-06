@@ -3,6 +3,7 @@ import '../widgets/store_dialogs.dart';
 import 'package:flutter/material.dart';
 
 import '../data/demo_store.dart';
+import '../models/exchange_rates.dart';
 import '../services/app_settings.dart';
 import '../widgets/brand_ui.dart';
 import '../widgets/reference_ui.dart';
@@ -85,6 +86,34 @@ class SettingsScreen extends StatelessWidget {
                     onTap: () => previewMessage(
                       context,
                       'English is the available language.',
+                    ),
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text(
+                      'Show prices also in',
+                      style: TextStyle(fontSize: 13),
+                    ),
+                    subtitle: const Text(
+                      'Live exchange rates · open.er-api.com',
+                      style: TextStyle(fontSize: 10),
+                    ),
+                    trailing: DropdownButton<String>(
+                      value: AppSettings.instance.secondCurrency ?? 'OFF',
+                      underline: const SizedBox.shrink(),
+                      items: [...supportedCurrencies.keys, 'OFF']
+                          .map(
+                            (code) => DropdownMenuItem(
+                              value: code,
+                              child: Text(
+                                code == 'OFF' ? 'Off' : code,
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (code) => AppSettings.instance
+                          .setSecondCurrency(code == 'OFF' ? null : code),
                     ),
                   ),
                 ],

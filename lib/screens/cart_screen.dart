@@ -4,6 +4,7 @@ import '../data/demo_store.dart';
 import '../widgets/brand_ui.dart';
 import '../widgets/reference_ui.dart';
 import '../widgets/shopping_ui.dart';
+import '../widgets/converted_price.dart';
 import 'product_details_screen.dart';
 import 'shop_screen.dart';
 import 'checkout_screen.dart';
@@ -220,6 +221,10 @@ class CartScreen extends StatelessWidget {
                     _row('Shipping', store.shipping),
                     const Divider(height: 26),
                     _row('Total', store.total, bold: true),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: ConvertedPrice(amount: store.total),
+                    ),
                   ],
                 ),
               ),

@@ -23,6 +23,9 @@ class AppSettings extends ChangeNotifier {
 
   ThemeMode themeMode = ThemeMode.light;
   AppTextSize textSize = AppTextSize.standard;
+
+  /// Second currency shown next to PKR prices; null hides conversions.
+  String? secondCurrency = 'USD';
   SettingsStorage? _storage;
 
   Future<void> load(SettingsStorage storage) async {
@@ -37,6 +40,12 @@ class AppSettings extends ChangeNotifier {
               .where((size) => size.name == saved['textSize'])
               .firstOrNull ??
           AppTextSize.standard;
+      final currency = saved['currency'];
+      if (currency == 'OFF') {
+        secondCurrency = null;
+      } else if (currency is String) {
+        secondCurrency = currency;
+      }
     } catch (_) {
       themeMode = ThemeMode.light; // Keep the original light design.
       textSize = AppTextSize.standard;
@@ -56,6 +65,13 @@ class AppSettings extends ChangeNotifier {
     textSize = size;
     notifyListeners();
     _save('textSize', size.name);
+  }
+
+  void setSecondCurrency(String? currency) {
+    if (currency == secondCurrency) return;
+    secondCurrency = currency;
+    notifyListeners();
+    _save('currency', currency ?? 'OFF');
   }
 
   void _save(String key, String value) {

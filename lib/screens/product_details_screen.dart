@@ -6,6 +6,7 @@ import '../data/demo_store.dart';
 import '../widgets/brand_ui.dart';
 import '../widgets/reference_ui.dart';
 import '../widgets/shopping_ui.dart';
+import '../widgets/converted_price.dart';
 import 'cart_screen.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
@@ -171,7 +172,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                         ),
                         const SizedBox(width: 5),
                         const Text(
-                          'Local · Unverified',
+                          'QR verified tag',
                           style: TextStyle(
                             fontSize: 10,
                             color: AndazColors.bronze,
@@ -189,6 +190,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                         fontSize: 22,
                       ),
                     ),
+                    const SizedBox(height: 4),
+                    ConvertedPrice(amount: p.amount),
                     const ReferenceLabel('Color'),
                     Row(
                       children: [
