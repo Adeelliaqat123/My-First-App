@@ -2,6 +2,8 @@ import '../widgets/store_dialogs.dart';
 
 import 'package:flutter/material.dart';
 
+import '../utils/image_helpers.dart';
+
 import '../data/demo_store.dart';
 import '../widgets/brand_ui.dart';
 import '../widgets/reference_ui.dart';
@@ -49,7 +51,7 @@ class ProfileScreen extends StatelessWidget {
                     backgroundColor: AndazColors.line,
                     backgroundImage: store.profileImage == null
                         ? null
-                        : AssetImage(store.profileImage!),
+                        : photoProvider(store.profileImage!),
                     child: store.profileImage == null
                         ? Text(
                             store.displayName.trim().isEmpty

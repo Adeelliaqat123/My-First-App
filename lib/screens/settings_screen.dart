@@ -83,7 +83,7 @@ class SettingsScreen extends StatelessWidget {
                       style: TextStyle(fontSize: 13),
                     ),
                     subtitle: const Text(
-                      'Session preference · FCM is not connected',
+                      'Saved on this device · Push delivery is not connected yet',
                       style: TextStyle(fontSize: 10),
                     ),
                     value: store.notificationsEnabled,
@@ -171,7 +171,7 @@ class SettingsScreen extends StatelessWidget {
               child: const Text('Open notifications'),
             ),
             const Text(
-              'Settings apply to this session and reset on restart.',
+              'Settings are saved on this device and kept after restart.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 10, color: AndazColors.muted),
             ),

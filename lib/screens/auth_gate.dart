@@ -178,6 +178,10 @@ class _AccountAccessState extends State<_AccountAccess> {
           admin: allowed,
         );
         if (orders != null) _store.connectOrders(orders);
+        final profile = widget.service.profileRepository(widget.user.uid);
+        if (profile != null) _store.connectProfile(profile);
+        final settings = widget.service.settingsStorage;
+        if (settings != null) unawaited(_store.connectSettings(settings));
       }
       if (allowed) return AdminDashboardScreen(store: _store);
       return HomeScreen(

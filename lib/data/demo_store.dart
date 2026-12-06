@@ -6,6 +6,8 @@ import 'dart:async';
 
 import '../services/product_repository.dart';
 import '../services/order_repository.dart';
+import '../services/product_photo_service.dart';
+import '../services/profile_repository.dart';
 
 import 'package:flutter/foundation.dart';
 
@@ -272,6 +274,103 @@ class DemoStore extends ChangeNotifier {
     );
   }
 
+  // Profile: Firestore `users/{uid}` when connected.
+  ProfileRepository? profileRepository;
+  StreamSubscription<UserProfile?>? _profileSubscription;
+
+  void connectProfile(ProfileRepository repository) {
+    profileRepository = repository;
+    _profileSubscription?.cancel();
+    _profileSubscription = repository.watch().listen((profile) {
+      if (_disposed || profile == null) return;
+      if (profile.name.isNotEmpty) displayName = profile.name;
+      if (profile.contactEmail.isNotEmpty) email = profile.contactEmail;
+      phone = profile.phone;
+      address = profile.address;
+      profileImage = profile.photoUrl;
+      notifyListeners();
+    }, onError: (Object _) {});
+  }
+
+  /// Saves the profile (and an optional new photo) to the account.
+  Future<ProfileSaveResult> saveProfile({
+    required String name,
+    required String contactEmail,
+    required String contactPhone,
+    required String deliveryAddress,
+    ProductPhoto? newPhoto,
+    bool removePhoto = false,
+  }) async {
+    final repository = profileRepository;
+    String? photo = removePhoto ? null : profileImage;
+    if (repository != null) {
+      if (newPhoto != null) photo = await repository.uploadPhoto(newPhoto);
+      final result = await repository.save(
+        UserProfile(
+          name: name,
+          contactEmail: contactEmail,
+          phone: contactPhone,
+          address: deliveryAddress,
+          photoUrl: photo,
+        ),
+      );
+      if (_disposed) return result;
+      updateProfile(
+        name: name,
+        contactEmail: contactEmail,
+        contactPhone: contactPhone,
+        deliveryAddress: deliveryAddress,
+      );
+      setProfileImage(photo);
+      return result;
+    }
+    updateProfile(
+      name: name,
+      contactEmail: contactEmail,
+      contactPhone: contactPhone,
+      deliveryAddress: deliveryAddress,
+    );
+    setProfileImage(photo);
+    return const ProfileSaveResult();
+  }
+
+  // Settings: saved on the device with shared_preferences when connected.
+  SettingsStorage? settingsStorage;
+  String? settingsError;
+
+  Future<void> connectSettings(SettingsStorage storage) async {
+    settingsStorage = storage;
+    try {
+      final saved = await storage.load();
+      if (_disposed) return;
+      bool flag(String key, bool fallback) =>
+          saved[key] is bool ? saved[key] as bool : fallback;
+      notificationsEnabled = flag('notifications', notificationsEnabled);
+      orderUpdatesEnabled = flag('orderUpdates', orderUpdatesEnabled);
+      offersEnabled = flag('offers', offersEnabled);
+      settingsError = null;
+    } catch (_) {
+      settingsError = 'Saved settings could not be loaded on this device.';
+    }
+    if (!_disposed) notifyListeners();
+  }
+
+  void _persistSetting(String key, Object value) {
+    final storage = settingsStorage;
+    if (storage == null) return;
+    unawaited(
+      storage.write(key, value).then((_) {
+        if (_disposed || settingsError == null) return;
+        settingsError = null;
+        notifyListeners();
+      }).catchError((Object _) {
+        if (_disposed) return;
+        settingsError = 'Settings could not be saved on this device.';
+        notifyListeners();
+      }),
+    );
+  }
+
   void _reportOrderError(Object error) {
     if (_disposed) return;
     orderError = orderErrorMessage(error);
@@ -501,6 +600,7 @@ class DemoStore extends ChangeNotifier {
     _shopping?.dispose();
     _catalogSubscription?.cancel();
     _orderSubscription?.cancel();
+    _profileSubscription?.cancel();
     super.dispose();
   }
 
@@ -533,6 +633,7 @@ class DemoStore extends ChangeNotifier {
 
   void setOffers(bool value) {
     offersEnabled = value;
+    _persistSetting('offers', value);
     notifyListeners();
   }
 
@@ -854,6 +955,7 @@ class DemoStore extends ChangeNotifier {
 
   void setOrderUpdates(bool enabled) {
     orderUpdatesEnabled = enabled;
+    _persistSetting('orderUpdates', enabled);
     notifyListeners();
   }
 
@@ -892,6 +994,7 @@ class DemoStore extends ChangeNotifier {
 
   void setNotifications(bool enabled) {
     notificationsEnabled = enabled;
+    _persistSetting('notifications', enabled);
     notifyListeners();
   }
 }

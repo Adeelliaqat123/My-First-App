@@ -1,6 +1,7 @@
 import 'package:andaz_store/services/shopping_repository.dart';
 import 'package:andaz_store/services/product_repository.dart';
 import 'package:andaz_store/services/order_repository.dart';
+import 'package:andaz_store/services/profile_repository.dart';
 
 import 'dart:async';
 
@@ -18,6 +19,10 @@ class FakeAuthService implements AuthService {
   ShoppingRepository? shoppingRepository(String uid) => null;
   @override
   OrderRepository? orderRepository(String uid, {required bool admin}) => null;
+  @override
+  ProfileRepository? profileRepository(String uid) => null;
+  @override
+  SettingsStorage? get settingsStorage => null;
   bool isAdmin = false;
   bool adminLookupFails = false;
   @override
