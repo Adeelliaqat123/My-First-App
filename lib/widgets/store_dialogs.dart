@@ -61,33 +61,37 @@ Future<void> showOrderSummary(
 Future<void> showProductPhoto(BuildContext context, DemoProduct p) =>
     showDialog<void>(
       context: context,
-      builder: (c) => Dialog(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: IconButton(
-                tooltip: 'Close photo',
-                onPressed: () => Navigator.pop(c),
-                icon: const Icon(Icons.close),
+      // Full-screen viewer; works for bundled and uploaded (cached) photos.
+      builder: (c) => Dialog.fullscreen(
+        backgroundColor: Colors.black,
+        child: SafeArea(
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  tooltip: 'Close photo',
+                  color: Colors.white,
+                  onPressed: () => Navigator.pop(c),
+                  icon: const Icon(Icons.close),
+                ),
               ),
-            ),
-            Flexible(
-              child: InteractiveViewer(
-                minScale: 1,
-                maxScale: 4,
-                child: Image.asset(p.image, fit: BoxFit.contain),
+              Expanded(
+                child: InteractiveViewer(
+                  minScale: 1,
+                  maxScale: 4,
+                  child: FashionImage(p.image, fit: BoxFit.contain),
+                ),
               ),
-            ),
-            const Padding(
-              padding: EdgeInsets.all(14),
-              child: Text(
-                'Pinch to zoom · One product image',
-                style: TextStyle(fontSize: 11),
+              const Padding(
+                padding: EdgeInsets.all(14),
+                child: Text(
+                  'Pinch to zoom · Tap × to close',
+                  style: TextStyle(fontSize: 11, color: Colors.white70),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

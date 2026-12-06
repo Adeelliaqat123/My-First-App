@@ -9,6 +9,7 @@ import 'services/profile_repository.dart';
 
 import 'screens/auth_gate.dart';
 import 'widgets/brand_ui.dart';
+import 'widgets/connection_banner.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,7 +31,10 @@ class AndazApp extends StatelessWidget {
       theme: andazTheme(),
       darkTheme: andazDarkTheme(),
       themeMode: AppSettings.instance.themeMode,
-      builder: AppSettings.instance.applyTextSize,
+      builder: (context, child) => AppSettings.instance.applyTextSize(
+        context,
+        ConnectionBanner(child: child ?? const SizedBox.shrink()),
+      ),
       home: const SplashScreen(),
     ),
   );

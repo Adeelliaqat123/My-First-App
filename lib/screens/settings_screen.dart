@@ -169,7 +169,7 @@ class SettingsScreen extends StatelessWidget {
                       style: TextStyle(fontSize: 13),
                     ),
                     subtitle: const Text(
-                      'Explore simulated connection states',
+                      'Connection and sync status',
                       style: TextStyle(fontSize: 10),
                     ),
                     trailing: const Icon(Icons.chevron_right),

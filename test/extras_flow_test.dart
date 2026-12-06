@@ -75,7 +75,7 @@ void main() {
     expect(find.byType(SettingsScreen), findsOneWidget);
     expect(s.unreadNotices, 1);
   });
-  testWidgets('Offline local view never creates or replays orders', (
+  testWidgets('Sync screen shows live status and retry never creates orders', (
     tester,
   ) async {
     viewport(tester);
@@ -83,15 +83,11 @@ void main() {
     addTearDown(s.dispose);
     await tester.pumpWidget(testApp(OfflineSyncScreen(store: s)));
     await tester.pumpAndSettle();
-    await tap(tester, find.text('Simulate offline'));
-    await tap(tester, find.text('Queue change'));
-    expect(s.pendingPreviewChanges, 1);
+    expect(find.text('Online · Connected to the ANDAZ store'), findsOneWidget);
+    expect(find.text('Up to date'), findsNWidgets(2));
     await tap(tester, find.text('Retry sync'));
-    expect(s.pendingPreviewChanges, 1);
+    expect(find.text('Sync started.'), findsOneWidget);
     expect(s.orders, isEmpty);
-    await tap(tester, find.text('Simulate offline'));
-    await tap(tester, find.text('Retry sync'));
-    expect(s.pendingPreviewChanges, 0);
-    expect(s.orders, isEmpty);
+    expect(tester.takeException(), isNull);
   });
 }

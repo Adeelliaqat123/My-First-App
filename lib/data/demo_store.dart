@@ -242,6 +242,7 @@ class DemoStore extends ChangeNotifier {
   // Orders the database refused; kept visible so they can be retried.
   final Map<String, DemoOrder> _unsavedOrders = {};
   bool get hasUnsavedOrders => _unsavedOrders.isNotEmpty;
+  int get unsavedOrderCount => _unsavedOrders.length;
 
   /// Replaces the in-memory order list with live orders from the repository.
   void connectOrders(OrderRepository repository) {

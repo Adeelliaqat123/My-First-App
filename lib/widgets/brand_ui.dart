@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 abstract final class AndazColors {
@@ -211,9 +212,11 @@ class FashionImage extends StatelessWidget {
     this.asset, {
     super.key,
     this.alignment = Alignment.center,
+    this.fit = BoxFit.cover,
   });
   final String asset;
   final Alignment alignment;
+  final BoxFit fit;
 
   Widget _fallback() => Container(
     color: const Color(0xFFEAE5DE),
@@ -228,27 +231,26 @@ class FashionImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final uri = Uri.tryParse(asset);
     if (uri != null && uri.scheme == 'https' && uri.host.isNotEmpty) {
-      return Image.network(
-        asset,
-        fit: BoxFit.cover,
+      // Cached on the device: fast reloads and offline viewing.
+      return CachedNetworkImage(
+        imageUrl: asset,
+        fit: fit,
         alignment: alignment,
         width: double.infinity,
         height: double.infinity,
-        loadingBuilder: (_, child, progress) => progress == null
-            ? child
-            : const Center(
-                child: SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              ),
-        errorBuilder: (_, error, stack) => _fallback(),
+        placeholder: (context, url) => const Center(
+          child: SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+        errorWidget: (context, url, error) => _fallback(),
       );
     }
     return Image.asset(
       asset,
-      fit: BoxFit.cover,
+      fit: fit,
       alignment: alignment,
       width: double.infinity,
       height: double.infinity,
