@@ -68,7 +68,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: s == _filter
-                                      ? AndazColors.ink
+                                      ? context.andazInk
                                       : AndazColors.muted,
                                 ),
                               ),

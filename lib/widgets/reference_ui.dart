@@ -13,10 +13,10 @@ class ReferencePanel extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: context.andazSurface,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(18),
-      side: const BorderSide(color: AndazColors.line),
+      side: BorderSide(color: context.andazLine),
     ),
     child: Padding(padding: padding, child: child),
   );
@@ -48,9 +48,9 @@ class ReferenceFooter extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) => Container(
-    decoration: const BoxDecoration(
-      color: AndazColors.cream,
-      border: Border(top: BorderSide(color: AndazColors.line)),
+    decoration: BoxDecoration(
+      color: context.andazBackground,
+      border: Border(top: BorderSide(color: context.andazLine)),
     ),
     padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
     child: SafeArea(top: false, child: child),

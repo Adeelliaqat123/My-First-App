@@ -108,7 +108,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       const SizedBox(height: 10),
                       Material(
                         color: n.isRead
-                            ? Colors.white
+                            ? context.andazSurface
                             : AndazColors.gold.withValues(alpha: .10),
                         borderRadius: BorderRadius.circular(14),
                         child: InkWell(
@@ -122,7 +122,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                 Container(
                                   padding: const EdgeInsets.all(10),
                                   decoration: BoxDecoration(
-                                    color: AndazColors.cream,
+                                    color: context.andazBackground,
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: Icon(

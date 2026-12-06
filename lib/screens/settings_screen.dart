@@ -3,6 +3,7 @@ import '../widgets/store_dialogs.dart';
 import 'package:flutter/material.dart';
 
 import '../data/demo_store.dart';
+import '../services/app_settings.dart';
 import '../widgets/brand_ui.dart';
 import '../widgets/reference_ui.dart';
 import '../widgets/shopping_ui.dart';
@@ -14,7 +15,7 @@ class SettingsScreen extends StatelessWidget {
   final DemoStore store;
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: store,
+    listenable: Listenable.merge([store, AppSettings.instance]),
     builder: (context, _) => Scaffold(
       appBar: referenceAppBar('Settings'),
       body: ShoppingBody(
@@ -31,26 +32,28 @@ class SettingsScreen extends StatelessWidget {
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 14),
-                  SegmentedButton<String>(
+                  SegmentedButton<ThemeMode>(
                     segments: const [
-                      ButtonSegment(value: 'Light', label: Text('Light')),
                       ButtonSegment(
-                        value: 'Dark',
-                        label: Text('Dark'),
-                        enabled: false,
+                        value: ThemeMode.light,
+                        label: Text('Light'),
                       ),
                       ButtonSegment(
-                        value: 'System',
+                        value: ThemeMode.dark,
+                        label: Text('Dark'),
+                      ),
+                      ButtonSegment(
+                        value: ThemeMode.system,
                         label: Text('System'),
-                        enabled: false,
                       ),
                     ],
-                    selected: const {'Light'},
-                    onSelectionChanged: (_) {},
+                    selected: {AppSettings.instance.themeMode},
+                    onSelectionChanged: (modes) =>
+                        AppSettings.instance.setThemeMode(modes.first),
                   ),
                   const SizedBox(height: 10),
                   const Text(
-                    'The existing ANDAZ light theme is preserved.',
+                    'Applies immediately and is saved on this device.',
                     style: TextStyle(fontSize: 10, color: AndazColors.muted),
                   ),
                   const Divider(height: 28),

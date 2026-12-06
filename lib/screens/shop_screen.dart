@@ -45,7 +45,7 @@ class _ShopScreenState extends State<ShopScreen> {
     final result = await showModalBottomSheet<CatalogFilter>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AndazColors.cream,
+      backgroundColor: context.andazBackground,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),

@@ -20,7 +20,7 @@ class OrderSection extends StatelessWidget {
     width: double.infinity,
     padding: const EdgeInsets.all(20),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: context.andazSurface,
       borderRadius: BorderRadius.circular(22),
     ),
     child: Column(
@@ -64,7 +64,12 @@ class OrderTotals extends StatelessWidget {
     required this.shipping,
   });
   final int subtotal, shipping;
-  Widget _row(String label, String value, {bool strong = false}) => Padding(
+  Widget _row(
+    BuildContext context,
+    String label,
+    String value, {
+    bool strong = false,
+  }) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 7),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -84,7 +89,7 @@ class OrderTotals extends StatelessWidget {
             textAlign: TextAlign.end,
             style: TextStyle(
               fontSize: strong ? 17 : 12,
-              color: strong ? AndazColors.bronze : AndazColors.ink,
+              color: strong ? AndazColors.bronze : context.andazInk,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -95,13 +100,17 @@ class OrderTotals extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      _row('Subtotal', formatPrice(subtotal)),
-      _row('Delivery', shipping == 0 ? 'Complimentary' : formatPrice(shipping)),
+      _row(context, 'Subtotal', formatPrice(subtotal)),
+      _row(
+        context,
+        'Delivery',
+        shipping == 0 ? 'Complimentary' : formatPrice(shipping),
+      ),
       const Padding(
         padding: EdgeInsets.symmetric(vertical: 9),
         child: Divider(color: AndazColors.line),
       ),
-      _row('Total', formatPrice(subtotal + shipping), strong: true),
+      _row(context, 'Total', formatPrice(subtotal + shipping), strong: true),
     ],
   );
 }

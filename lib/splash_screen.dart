@@ -3,6 +3,8 @@ import 'package:firebase_core/firebase_core.dart';
 
 import 'firebase_options.dart';
 import 'services/supabase_service.dart';
+import 'services/app_settings.dart';
+import 'services/profile_repository.dart';
 
 import 'screens/auth_gate.dart';
 import 'widgets/brand_ui.dart';
@@ -11,17 +13,23 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await SupabaseService.initialize();
+  await AppSettings.instance.load(PreferencesSettings());
   runApp(const AndazApp());
 }
 
 class AndazApp extends StatelessWidget {
   const AndazApp({super.key});
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'ANDAZ Clothing Store',
-    debugShowCheckedModeBanner: false,
-    theme: andazTheme(),
-    home: const SplashScreen(),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: AppSettings.instance,
+    builder: (context, _) => MaterialApp(
+      title: 'ANDAZ Clothing Store',
+      debugShowCheckedModeBanner: false,
+      theme: andazTheme(),
+      darkTheme: andazDarkTheme(),
+      themeMode: AppSettings.instance.themeMode,
+      home: const SplashScreen(),
+    ),
   );
 }
 

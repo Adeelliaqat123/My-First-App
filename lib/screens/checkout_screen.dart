@@ -241,14 +241,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                   CircleAvatar(
                                     radius: 14,
                                     backgroundColor: _step == i
-                                        ? AndazColors.ink
-                                        : AndazColors.line,
+                                        ? context.andazInk
+                                        : context.andazLine,
                                     child: Text(
                                       '${i + 1}',
                                       style: TextStyle(
                                         fontSize: 11,
                                         color: _step == i
-                                            ? Colors.white
+                                            ? context.andazSurface
                                             : AndazColors.muted,
                                       ),
                                     ),
@@ -524,11 +524,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   ) => Material(
     color: _express == express
         ? AndazColors.gold.withValues(alpha: .10)
-        : Colors.white,
+        : context.andazSurface,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
       side: BorderSide(
-        color: _express == express ? AndazColors.ink : AndazColors.line,
+        color: _express == express ? context.andazInk : context.andazLine,
       ),
     ),
     child: InkWell(
@@ -542,7 +542,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               _express == express
                   ? Icons.radio_button_checked
                   : Icons.radio_button_unchecked,
-              color: _express == express ? AndazColors.ink : AndazColors.muted,
+              color: _express == express ? context.andazInk : AndazColors.muted,
             ),
             const SizedBox(width: 12),
             Expanded(

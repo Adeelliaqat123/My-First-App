@@ -15,7 +15,7 @@ class AdminNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) => NavigationBar(
     selectedIndex: index,
-    backgroundColor: Colors.white,
+    backgroundColor: context.andazSurface,
     indicatorColor: AndazColors.gold.withValues(alpha: .2),
     onDestinationSelected: (i) {
       if (i == index) return;

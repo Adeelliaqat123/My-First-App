@@ -18,9 +18,9 @@ class CustomerNavigation extends StatelessWidget {
   final int index;
   @override
   Widget build(BuildContext context) => Container(
-    decoration: const BoxDecoration(
-      color: Colors.white,
-      border: Border(top: BorderSide(color: AndazColors.line)),
+    decoration: BoxDecoration(
+      color: context.andazSurface,
+      border: Border(top: BorderSide(color: context.andazLine)),
     ),
     child: SafeArea(
       top: false,

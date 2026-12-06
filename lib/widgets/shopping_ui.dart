@@ -63,7 +63,7 @@ class EmptyShoppingState extends StatelessWidget {
     width: double.infinity,
     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 38),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: context.andazSurface,
       borderRadius: BorderRadius.circular(24),
     ),
     child: Column(
@@ -71,7 +71,9 @@ class EmptyShoppingState extends StatelessWidget {
       children: [
         CircleAvatar(
           radius: 35,
-          backgroundColor: const Color(0xFFF3EEE5),
+          backgroundColor: context.isDarkMode
+              ? AndazDarkColors.background
+              : const Color(0xFFF3EEE5),
           child: Icon(icon, size: 30, color: AndazColors.bronze),
         ),
         const SizedBox(height: 22),

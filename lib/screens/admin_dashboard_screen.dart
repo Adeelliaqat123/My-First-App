@@ -157,7 +157,7 @@ class AdminDashboardScreen extends StatelessWidget {
                                   height: 4 + 80 * counts[i] / max,
                                   decoration: BoxDecoration(
                                     color: i == 6
-                                        ? AndazColors.ink
+                                        ? context.andazInk
                                         : AndazColors.gold,
                                     borderRadius: BorderRadius.circular(5),
                                   ),
