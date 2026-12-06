@@ -236,6 +236,9 @@ class DemoStore extends ChangeNotifier {
   StreamSubscription<List<DemoOrder>>? _orderSubscription;
   bool ordersLoading = false;
   String? orderError;
+  // Orders the database refused; kept visible so they can be retried.
+  final Map<String, DemoOrder> _unsavedOrders = {};
+  bool get hasUnsavedOrders => _unsavedOrders.isNotEmpty;
 
   /// Replaces the in-memory order list with live orders from the repository.
   void connectOrders(OrderRepository repository) {
@@ -246,11 +249,18 @@ class DemoStore extends ChangeNotifier {
     _orderSubscription = repository.watch().listen(
       (orders) {
         if (_disposed) return;
+        final firstLoad = ordersLoading;
+        final previous = {for (final o in _orders) o.id: o.status};
+        final saved = {for (final o in orders) o.id};
+        _unsavedOrders.removeWhere((id, _) => saved.contains(id));
         _orders
           ..clear()
-          ..addAll(orders);
+          ..addAll(orders)
+          ..addAll(_unsavedOrders.values)
+          ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+        if (!firstLoad && !isAdmin) _noticeStatusChanges(orders, previous);
         ordersLoading = false;
-        orderError = null;
+        if (_unsavedOrders.isEmpty) orderError = null;
         notifyListeners();
       },
       onError: (Object error) {
@@ -266,6 +276,52 @@ class DemoStore extends ChangeNotifier {
     if (_disposed) return;
     orderError = orderErrorMessage(error);
     notifyListeners();
+  }
+
+  void _saveOrder(OrderRepository repository, DemoOrder order) {
+    // Firestore keeps the write on the device and sends it when online.
+    unawaited(
+      repository.create(order).catchError((Object error) {
+        if (_disposed) return;
+        _unsavedOrders[order.id] = order;
+        if (!_orders.any((o) => o.id == order.id)) _orders.add(order);
+        _reportOrderError(error);
+      }),
+    );
+  }
+
+  /// Reconnects to orders and resends any order the database refused.
+  void retryOrders() {
+    final repository = orderRepository;
+    if (repository == null || _disposed) return;
+    orderError = null;
+    connectOrders(repository);
+    for (final order in _unsavedOrders.values.toList()) {
+      _saveOrder(repository, order);
+    }
+    notifyListeners();
+  }
+
+  /// Customers get an in-app notice when the store changes an order status.
+  void _noticeStatusChanges(
+    List<DemoOrder> orders,
+    Map<String, DemoOrderStatus> previous,
+  ) {
+    if (!orderUpdatesEnabled) return;
+    for (final order in orders) {
+      final before = previous[order.id];
+      if (before == null || before == order.status) continue;
+      _notices.insert(
+        0,
+        DemoNotice(
+          id: 'status-${order.id}-${order.status.name}',
+          title: 'Order ${order.status.label.toLowerCase()}',
+          body: '${order.id} is now ${order.status.label.toLowerCase()}.',
+          type: DemoNoticeType.order,
+          entityId: order.id,
+        ),
+      );
+    }
   }
   StreamSubscription<List<CatalogRecord>>? _catalogSubscription;
   bool catalogLoading = false;
@@ -530,7 +586,7 @@ class DemoStore extends ChangeNotifier {
     final repository = orderRepository;
     if (repository != null) {
       unawaited(
-        repository.updateStatus(id, status).catchError(_reportOrderError),
+        repository.updateStatus(o, status).catchError(_reportOrderError),
       );
     }
     if (notifyCustomer && notificationsEnabled && orderUpdatesEnabled) {
@@ -718,10 +774,7 @@ class DemoStore extends ChangeNotifier {
     );
     _orders.add(order);
     final repository = orderRepository;
-    if (repository != null) {
-      // Firestore keeps the write on the device and sends it when online.
-      unawaited(repository.create(order).catchError(_reportOrderError));
-    }
+    if (repository != null) _saveOrder(repository, order);
     if (orderUpdatesEnabled) {
       _notices.insert(
         0,

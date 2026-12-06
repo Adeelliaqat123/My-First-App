@@ -185,7 +185,7 @@ class _ShopScreenState extends State<ShopScreen> {
                   if (_filter.range.start != 0 || _filter.range.end != 15000)
                     InputChip(
                       label: Text(
-                        '${formatPrice(_filter.range.start.round())} â€“ ${_filter.range.end == 15000 ? 'No limit' : formatPrice(_filter.range.end.round())}',
+                        '${formatPrice(_filter.range.start.round())} – ${_filter.range.end == 15000 ? 'No limit' : formatPrice(_filter.range.end.round())}',
                       ),
                       onDeleted: () => setState(
                         () => _filter = CatalogFilter(

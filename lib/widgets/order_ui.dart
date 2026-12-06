@@ -161,3 +161,52 @@ class OrderItemRow extends StatelessWidget {
     ),
   );
 }
+
+/// Explains when orders could not be saved to or loaded from the store,
+/// with a retry. Hidden while everything is in sync.
+class OrderSyncNotice extends StatelessWidget {
+  const OrderSyncNotice({super.key, required this.store});
+  final DemoStore store;
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: store,
+    builder: (context, _) {
+      final error = store.orderError;
+      if (error == null) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: Semantics(
+          liveRegion: true,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+            decoration: BoxDecoration(
+              color: AndazColors.gold.withValues(alpha: .12),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AndazColors.gold),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.cloud_off_outlined,
+                  size: 18,
+                  color: AndazColors.bronze,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    error,
+                    style: const TextStyle(fontSize: 11, height: 1.5),
+                  ),
+                ),
+                TextButton(
+                  onPressed: store.retryOrders,
+                  child: const Text('Retry', style: TextStyle(fontSize: 11)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}

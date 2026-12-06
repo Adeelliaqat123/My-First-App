@@ -232,7 +232,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             const Text(
-              'Local changes Â· All details reset after restart.',
+              'Profile details are saved to your account.',
               textAlign: TextAlign.center,
               style: TextStyle(color: AndazColors.muted, fontSize: 10),
             ),

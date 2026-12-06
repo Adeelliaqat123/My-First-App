@@ -147,7 +147,7 @@ class CartScreen extends StatelessWidget {
                                 ],
                               ),
                               Text(
-                                '${item.product.color} Ã‚Â· Size ${item.size}',
+                                '${item.product.color} · Size ${item.size}',
                                 style: const TextStyle(
                                   fontSize: 11,
                                   color: AndazColors.muted,
@@ -225,7 +225,7 @@ class CartScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               const Text(
-                'Free delivery from Rs 10,000.\nShopping bag Ã‚Â· Items reset when the app restarts.',
+                'Free delivery from Rs 10,000.\nShopping bag · Saved to your account, even offline.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 10,

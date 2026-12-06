@@ -147,7 +147,7 @@ class WishlistScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              '${p.category} Â· ${p.color}',
+                              '${p.category} · ${p.color}',
                               style: const TextStyle(
                                 fontSize: 10,
                                 color: AndazColors.muted,

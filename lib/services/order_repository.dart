@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 
 import '../data/demo_order.dart';
 
@@ -14,8 +15,21 @@ abstract interface class OrderRepository {
 
   /// Live orders, oldest first.
   Stream<List<DemoOrder>> watch();
+
+  /// Saves the order and reserves its stock in one atomic write.
   Future<void> create(DemoOrder order);
-  Future<void> updateStatus(String id, DemoOrderStatus status);
+
+  /// Changes the status; cancelling returns the items to stock.
+  Future<void> updateStatus(DemoOrder order, DemoOrderStatus status);
+}
+
+/// Total quantity per product, so each product is updated once per write.
+Map<String, int> orderQuantities(DemoOrder order) {
+  final totals = <String, int>{};
+  for (final item in order.items) {
+    totals[item.productId] = (totals[item.productId] ?? 0) + item.quantity;
+  }
+  return totals;
 }
 
 class FirestoreOrderRepository implements OrderRepository {
@@ -26,8 +40,11 @@ class FirestoreOrderRepository implements OrderRepository {
   static const _alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   static final _random = Random.secure();
 
+  FirebaseFirestore get _db => FirebaseFirestore.instance;
   CollectionReference<Map<String, dynamic>> get _orders =>
-      FirebaseFirestore.instance.collection('orders');
+      _db.collection('orders');
+  CollectionReference<Map<String, dynamic>> get _products =>
+      _db.collection('products');
 
   @override
   String newId() {
@@ -62,15 +79,54 @@ class FirestoreOrderRepository implements OrderRepository {
   }
 
   @override
-  Future<void> create(DemoOrder order) =>
-      _orders.doc(order.id).set(orderToMap(order, uid));
+  Future<void> create(DemoOrder order) {
+    // A batch (not a transaction) still works offline and syncs later.
+    // The rules accept the stock change only together with this new order.
+    final batch = _db.batch()
+      ..set(_orders.doc(order.id), orderToMap(order, uid));
+    orderQuantities(order).forEach((productId, quantity) {
+      batch.update(_products.doc(productId), {
+        'stockQuantity': FieldValue.increment(-quantity),
+        'lastOrderId': order.id,
+      });
+    });
+    return batch.commit().catchError((Object error, StackTrace stack) {
+      debugPrint('Order ${order.id} was not saved: $error');
+      Error.throwWithStackTrace(error, stack);
+    });
+  }
 
   @override
-  Future<void> updateStatus(String id, DemoOrderStatus status) =>
-      _orders.doc(id).update({
+  Future<void> updateStatus(DemoOrder order, DemoOrderStatus status) async {
+    final batch = _db.batch()
+      ..update(_orders.doc(order.id), {
         'status': status.name,
         'updatedAt': FieldValue.serverTimestamp(),
       });
+    final wasCancelled = order.status == DemoOrderStatus.cancelled;
+    final nowCancelled = status == DemoOrderStatus.cancelled;
+    if (wasCancelled != nowCancelled) {
+      for (final entry in orderQuantities(order).entries) {
+        final product = await _products.doc(entry.key).get();
+        if (!product.exists) continue; // Deleted products are not restocked.
+        final stock = product.data()?['stockQuantity'];
+        if (!nowCancelled && (stock is! int || stock < entry.value)) {
+          throw const OrderStockException();
+        }
+        batch.update(product.reference, {
+          'stockQuantity': FieldValue.increment(
+            nowCancelled ? entry.value : -entry.value,
+          ),
+        });
+      }
+    }
+    await batch.commit();
+  }
+}
+
+/// Reopening a cancelled order needs its items back in stock.
+class OrderStockException implements Exception {
+  const OrderStockException();
 }
 
 Map<String, dynamic> orderToMap(DemoOrder order, String uid) => {
@@ -159,7 +215,15 @@ DemoOrder orderFromMap(String id, Map<String, dynamic> data) {
   );
 }
 
-String orderErrorMessage(Object error) =>
-    error is FirebaseException && error.code == 'permission-denied'
-    ? 'Order access was denied. Check your account permissions.'
-    : 'Orders could not be updated. Check your connection and try again.';
+String orderErrorMessage(Object error) {
+  if (error is OrderStockException) {
+    return 'There is not enough stock to reopen this order.';
+  }
+  if (error is FirebaseException && error.code == 'permission-denied') {
+    return 'An order could not be saved to the store. An item may be out of stock, or the store database rules need updating.';
+  }
+  if (error is FirebaseException && error.code == 'not-found') {
+    return 'An item in this order is no longer in the catalog.';
+  }
+  return 'Orders could not be updated. Check your connection and try again.';
+}

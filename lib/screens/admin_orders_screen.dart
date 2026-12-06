@@ -74,6 +74,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
                 ),
               ),
               const SizedBox(height: 20),
+              OrderSyncNotice(store: widget.store),
               if (orders.isEmpty)
                 const EmptyShoppingState(
                   icon: Icons.receipt_long_outlined,
@@ -147,11 +148,11 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
                               CheckboxListTile(
                                 contentPadding: EdgeInsets.zero,
                                 title: const Text(
-                                  'Add local customer notice',
+                                  'Show notice on this device',
                                   style: TextStyle(fontSize: 11),
                                 ),
                                 subtitle: const Text(
-                                  'No email, SMS or push will be sent.',
+                                  'The customer sees the new status in My Orders and their in-app notifications.',
                                   style: TextStyle(fontSize: 9),
                                 ),
                                 value: _notify[o.id] ?? false,
@@ -182,7 +183,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
               }),
               const SizedBox(height: 16),
               const Text(
-                'Administration is not connected. Customers have no status controls in the customer screens. Production status changes must be authorized and validated on a trusted backend.',
+                'Orders and status changes are saved to the store database and shown to the customer straight away. Cancelling an order returns its items to stock.',
                 style: TextStyle(
                   fontSize: 10,
                   height: 1.8,

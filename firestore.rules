@@ -10,9 +10,24 @@ service cloud.firestore {
       allow get: if request.auth != null && request.auth.uid == userId;
       allow list, write: if false;
     }
+    // A customer may only lower stock, and only in the same write that
+    // creates their new order (see FirestoreOrderRepository.create).
+    function reservesStockForNewOrder() {
+      let orderPath = /databases/$(database)/documents/orders/$(request.resource.data.lastOrderId);
+      return request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stockQuantity', 'lastOrderId'])
+        && request.resource.data.lastOrderId is string
+        && request.resource.data.stockQuantity is int
+        && request.resource.data.stockQuantity >= 0
+        && request.resource.data.stockQuantity < resource.data.stockQuantity
+        && !exists(orderPath)
+        && existsAfter(orderPath)
+        && getAfter(orderPath).data.userId == request.auth.uid;
+    }
     match /products/{productId} {
       allow read: if request.auth != null;
-      allow create, update, delete: if isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || reservesStockForNewOrder();
     }
     function owns(userId) {
       return request.auth != null && request.auth.uid == userId;

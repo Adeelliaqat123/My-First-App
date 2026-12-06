@@ -7,6 +7,7 @@ import '../data/demo_store.dart';
 import '../widgets/brand_ui.dart';
 import '../widgets/reference_ui.dart';
 import '../widgets/shopping_ui.dart';
+import '../widgets/order_ui.dart';
 import 'order_tracking_screen.dart';
 import 'shop_screen.dart';
 
@@ -54,6 +55,7 @@ class OrderConfirmationScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 30),
+          OrderSyncNotice(store: store),
           ReferencePanel(
             child: Column(
               children: [

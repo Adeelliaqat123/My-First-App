@@ -21,9 +21,9 @@ class MemoryOrders implements OrderRepository {
   }
 
   @override
-  Future<void> updateStatus(String id, DemoOrderStatus status) async {
+  Future<void> updateStatus(DemoOrder order, DemoOrderStatus status) async {
     if (failWrites) throw StateError('Denied');
-    statusUpdates[id] = status;
+    statusUpdates[order.id] = status;
   }
 }
 
@@ -91,6 +91,65 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(store.orders, isEmpty);
     expect(store.ordersLoading, isFalse);
+  });
+
+  test('Order quantities are combined per product', () {
+    final store = DemoStore(includeFixtures: true);
+    addTearDown(store.dispose);
+    final product = store.products.first;
+    store.addToCart(product, product.sizes.first, 1);
+    store.addToCart(product, product.sizes.last, 2);
+    final order = store.createDemoOrder(_delivery);
+    expect(orderQuantities(order), {product.id: 3});
+  });
+
+  test('Customers get a notice when the store changes a status', () async {
+    final store = DemoStore(includeFixtures: true);
+    final repo = MemoryOrders();
+    addTearDown(() {
+      store.dispose();
+      repo.changes.close();
+    });
+    store.connectOrders(repo);
+    store.addToCart(store.products.first, store.products.first.sizes.first, 1);
+    final order = store.createDemoOrder(_delivery);
+    repo.changes.add([order]);
+    await Future<void>.delayed(Duration.zero);
+    final before = store.notices.length;
+    repo.changes.add([
+      DemoOrder(
+        id: order.id,
+        createdAt: order.createdAt,
+        items: order.items,
+        delivery: order.delivery,
+        shippingFee: order.shippingFee,
+        status: DemoOrderStatus.shipped,
+      ),
+    ]);
+    await Future<void>.delayed(Duration.zero);
+    expect(store.notices.length, before + 1);
+    expect(store.notices.first.title, 'Order shipped');
+  });
+
+  test('A refused order stays visible and can be retried', () async {
+    final store = DemoStore(includeFixtures: true);
+    final repo = MemoryOrders()..failWrites = true;
+    addTearDown(() {
+      store.dispose();
+      repo.changes.close();
+    });
+    store.connectOrders(repo);
+    store.addToCart(store.products.first, store.products.first.sizes.first, 1);
+    final order = store.createDemoOrder(_delivery);
+    await Future<void>.delayed(Duration.zero);
+    repo.changes.add([]);
+    await Future<void>.delayed(Duration.zero);
+    expect(store.orders.single.id, order.id);
+    expect(store.hasUnsavedOrders, isTrue);
+    repo.failWrites = false;
+    store.retryOrders();
+    await Future<void>.delayed(Duration.zero);
+    expect(repo.created.single.id, order.id);
   });
 
   test('A rejected order write is reported to the store', () async {

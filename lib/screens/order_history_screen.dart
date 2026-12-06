@@ -80,11 +80,12 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                 ),
               ),
               const SizedBox(height: 22),
+              OrderSyncNotice(store: widget.store),
               if (orders.isEmpty)
                 EmptyShoppingState(
                   icon: Icons.receipt_long_outlined,
                   title: 'No orders here yet',
-                  message: 'Your local purchases will appear here.',
+                  message: 'Your orders will appear here.',
                   action: 'Explore styles',
                   onAction: () =>
                       openScreen(context, ShopScreen(store: widget.store)),

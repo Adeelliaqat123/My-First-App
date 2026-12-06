@@ -62,7 +62,7 @@ class AdminDashboardScreen extends StatelessWidget {
                 CatalogStatus(store: store),
               const SizedBox(height: 8),
               const Text(
-                'Your store at a glance Ã‚Â· Local session data',
+                'Your store at a glance · Live store data',
                 style: TextStyle(fontSize: 11, color: AndazColors.muted),
               ),
               const SizedBox(height: 24),
