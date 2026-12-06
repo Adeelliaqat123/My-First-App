@@ -52,8 +52,9 @@ class MemoryShoppingRepository implements ShoppingRepository {
     if (waiting != null) await waiting.future;
     if (change.collection == 'cart') {
       cart.remove(change.id);
-      if (change.data != null)
+      if (change.data != null) {
         cart[change.id] = SavedCartLine.fromMap(change.data!);
+      }
       cartEvents.add(cart.values.toList());
     } else {
       wishlist.remove(change.id);
