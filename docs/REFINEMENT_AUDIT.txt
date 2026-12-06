@@ -1,0 +1,37 @@
+UPDATE - Frontend testing restored by user request
+
+The frontend phase continues before Firebase/Supabase integration. Login and signup validate their forms and open a local shopping session; they do not authenticate against a server or create a remote account. Guest access remains removed. Password reset still states that no email was sent.
+
+Remember Me is enabled and remembers only the email while this application process is running. Passwords are never persisted. Full authentication persistence will be implemented with the selected backend later.
+
+Home explicitly uses DemoStore.frontend(), which supplies local catalog products without seeded account identity or notifications. Name/email come from the submitted form. Shared cart, orders, favorites, profile, preferences and admin edits remain in memory for frontend testing. Default DemoStore() remains empty; automated tests explicitly opt into fixtures.
+
+The earlier section describing disabled login/signup/Remember Me is superseded by this update. Local order, verification and offline interactions remain illustrative; no real payment, email, upload, shipment, synchronization or authenticity verification is claimed. The app still has exactly 25 interfaces and its original theme checksum.
+
+No emulator is launched or operated for this frontend-restoration task, as explicitly requested. Only formatting, static analysis and host-side widget/unit tests are run. The user will test Android manually.
+ANDAZ correction audit - 26 November 2026
+
+Preserved: brand_ui.dart (original SHA-256 E69729B968D0575E8E671E2ECC18C060C44F1F73C552B2A981CEE36CFA6C36DB), colors, fonts, logo, 25 interfaces and ChangeNotifier/store architecture.
+
+Implemented:
+- Splash uses the full safe-area width, a centered constrained content column, balanced flexible spacing, a full-width centered CTA and a plain version footer.
+- Login has no guest action/separator/development footer. Forms remain scrollable, with reduced top padding in short windows.
+- Removed fake successful authentication/account creation. Missing services produce explicit unavailable feedback, and no Home route is opened.
+- Remember Me is disabled until a real persistent authentication provider exists; its tooltip explains this. No passwords are stored.
+- Normal DemoStore is empty: no seeded products, notifications, email or name. Existing test data requires includeFixtures:true, explicitly opted into by tests.
+- Normal QR verification returns unavailable rather than trusting local fixture tokens.
+- Professional local-state wording replaces development labels without claiming server-backed orders, payment, authenticity or synchronization.
+- Product grids use available width to choose 2-5 columns.
+- AndroidManifest has no portrait restriction and handles orientation/screen-size changes. No orientation lock is added to app code.
+
+Validation:
+- pub get and dart format executed.
+- Static analysis passed before the final verification-label adjustment; refreshed checks are recorded in build/refinement-test.log.
+- Tests cover 25 interfaces at 844x390 and 640x320 landscape, plus original phone/tablet coverage, Splash horizontal centers, login field retention after rotation and fixture isolation.
+- First parallel test run failed with Dart out-of-memory errors. Subsequent runs use --concurrency=1.
+- Android smoke test covers all 25 interfaces in portrait and landscape, using explicit test fixtures, and restores unrestricted orientation at completion.
+
+Remaining integration requirements:
+There are no Firebase packages, firebase_options.dart, google-services.json or configured trusted backend in this project. Existing login previously only validated fields before opening Home. This was never real authentication.
+A dedicated Firebase development project and FlutterFire configuration are required before real login/registration/reset, protected authenticated data, Firestore catalog, user profiles, server-validated checkout/stock, admin claims, FCM, Storage, durable persistence/sync, camera decoding and trusted QR verification can be activated. No Firebase project ID, keys or contract was invented.
+These integrations remain incomplete. The app must not be presented as production-ready or as performing live payments, shipments or blockchain verification. Internal class/method names retain existing Demo naming to preserve architecture; test fixture explanations remain appropriate in test-only experiences.
