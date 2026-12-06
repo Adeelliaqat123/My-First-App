@@ -90,49 +90,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return photoProvider(photo);
   }
 
-  void _gallery() => showModalBottomSheet<void>(
-    context: context,
-    builder: (c) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const EditorialHeading('Choose a photo', size: 26),
-            const SizedBox(height: 14),
-            const Text(
-              'Choose from available photos. No gallery permission or upload is requested.',
-              style: TextStyle(fontSize: 11),
-            ),
-            const SizedBox(height: 14),
-            SizedBox(
-              height: 110,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: widget.store.products
-                    .map(
-                      (p) => GestureDetector(
-                        onTap: () {
-                          setState(() => _photo = p.image);
-                          Navigator.pop(c);
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.only(right: 12),
-                          child: SizedBox(
-                            width: 80,
-                            child: FashionImage(p.image),
-                          ),
-                        ),
-                      ),
-                    )
-                    .toList(),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: referenceAppBar('Edit profile'),
@@ -140,8 +97,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       child: SizedBox(
         width: double.infinity,
         child: ElevatedButton(
-          onPressed: _save,
-          child: const Text('Save changes'),
+          onPressed: _saving ? null : _save,
+          child: Text(_saving ? 'Saving...' : 'Save changes'),
         ),
       ),
     ),
@@ -158,10 +115,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   CircleAvatar(
                     radius: 46,
                     backgroundColor: AndazColors.line,
-                    backgroundImage: _photo == null
-                        ? null
-                        : AssetImage(_photo!),
-                    child: _photo == null
+                    backgroundImage: _avatar,
+                    child: _avatar == null
                         ? const Icon(
                             Icons.person_outline,
                             size: 38,
@@ -178,7 +133,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       child: IconButton(
                         padding: EdgeInsets.zero,
                         tooltip: 'Choose photo',
-                        onPressed: _gallery,
+                        onPressed: _saving
+                            ? null
+                            : () => _pick(ImageSource.gallery),
                         icon: const Icon(
                           Icons.camera_alt_outlined,
                           size: 16,
@@ -196,29 +153,33 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               spacing: 8,
               children: [
                 OutlinedButton.icon(
-                  onPressed: () => previewMessage(
-                    context,
-                    'Camera capture is not connected. Gallery offers available photos.',
-                  ),
+                  onPressed: _saving ? null : () => _pick(ImageSource.camera),
                   icon: const Icon(Icons.camera_alt_outlined, size: 16),
                   label: const Text('Camera', style: TextStyle(fontSize: 11)),
                 ),
                 OutlinedButton.icon(
-                  onPressed: _gallery,
+                  onPressed: _saving
+                      ? null
+                      : () => _pick(ImageSource.gallery),
                   icon: const Icon(Icons.photo_library_outlined, size: 16),
                   label: const Text('Gallery', style: TextStyle(fontSize: 11)),
                 ),
                 TextButton(
-                  onPressed: () => setState(() => _photo = null),
+                  onPressed: _saving
+                      ? null
+                      : () => setState(() {
+                          _photo = null;
+                          _newPhoto = null;
+                        }),
                   child: const Text('Remove', style: TextStyle(fontSize: 11)),
                 ),
               ],
             ),
-            if (_photo != null)
+            if (_newPhoto != null)
               const Padding(
                 padding: EdgeInsets.only(top: 8),
                 child: Text(
-                  'Photo selected · No upload was performed',
+                  'New photo selected · Uploaded when you save',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 10, color: AndazColors.muted),
                 ),
@@ -265,7 +226,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
             const SizedBox(height: 20),
             const Text(
-              'Manage delivery addresses separately in Saved addresses. Changes remain in this session.',
+              'Manage delivery addresses separately in Saved addresses. Profile changes are saved to your account. Changing your email sends a confirmation link before your sign-in email changes.',
               style: TextStyle(
                 fontSize: 11,
                 height: 1.8,
