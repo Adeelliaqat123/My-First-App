@@ -9,7 +9,8 @@ plugins {
 
 android {
     namespace = "com.example.andaz_store"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications needs Android SDK 37 to compile against.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
