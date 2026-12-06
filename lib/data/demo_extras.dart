@@ -28,7 +28,14 @@ class DemoNotice {
   bool isRead;
 }
 
-enum DemoVerificationStatus { sampleMatch, invalid, revoked, unavailable }
+enum DemoVerificationStatus {
+  /// The tag matches an active product in the ANDAZ catalog (Firestore).
+  verified,
+  sampleMatch,
+  invalid,
+  revoked,
+  unavailable,
+}
 
 class DemoVerification {
   DemoVerification({required this.code, required this.status, this.productId})
@@ -40,8 +47,9 @@ class DemoVerification {
 }
 
 String verificationLabel(DemoVerificationStatus status) => switch (status) {
+  DemoVerificationStatus.verified => 'Authentic ANDAZ product',
   DemoVerificationStatus.sampleMatch => 'Local record found',
-  DemoVerificationStatus.invalid => 'No local match',
-  DemoVerificationStatus.revoked => 'Revoked local record',
+  DemoVerificationStatus.invalid => 'No match found',
+  DemoVerificationStatus.revoked => 'No longer listed',
   DemoVerificationStatus.unavailable => 'Verification unavailable',
 };

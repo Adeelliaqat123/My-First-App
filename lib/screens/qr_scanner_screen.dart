@@ -1,8 +1,13 @@
 import '../widgets/store_dialogs.dart';
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../data/demo_store.dart';
+import '../utils/app_features.dart';
 import '../widgets/brand_ui.dart';
 import '../widgets/reference_ui.dart';
 import '../widgets/shopping_ui.dart';
@@ -16,11 +21,104 @@ class QrScannerScreen extends StatefulWidget {
 }
 
 class _QrScannerScreenState extends State<QrScannerScreen> {
-  void _preview(String code) => openScreen(
-    context,
-    VerificationResultScreen(
-      store: widget.store,
-      result: widget.store.previewVerification(code),
+  // Only created on real devices; tests and previews show the frame only.
+  final MobileScannerController? _camera = AppFeatures.liveServices
+      ? MobileScannerController(
+          formats: const [BarcodeFormat.qrCode],
+          detectionSpeed: DetectionSpeed.noDuplicates,
+        )
+      : null;
+  bool _opening = false;
+  bool _torch = false;
+
+  @override
+  void dispose() {
+    unawaited(_camera?.dispose());
+    super.dispose();
+  }
+
+  /// Pauses the camera while a result is open, then resumes scanning.
+  Future<void> _preview(String code) async {
+    if (_opening) return;
+    _opening = true;
+    final camera = _camera;
+    try {
+      if (camera != null) await camera.stop();
+      if (!mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => VerificationResultScreen(
+            store: widget.store,
+            result: widget.store.previewVerification(code),
+          ),
+        ),
+      );
+    } finally {
+      _opening = false;
+      if (mounted && camera != null) unawaited(camera.start());
+    }
+  }
+
+  void _onDetect(BarcodeCapture capture) {
+    final value = capture.barcodes
+        .map((barcode) => barcode.rawValue)
+        .whereType<String>()
+        .firstOrNull;
+    if (value != null) unawaited(_preview(value));
+  }
+
+  /// Reads a QR code from a photo in the gallery.
+  Future<void> _fromGallery() async {
+    final camera = _camera;
+    if (camera == null) {
+      _samples();
+      return;
+    }
+    try {
+      final image = await ImagePicker().pickImage(source: ImageSource.gallery);
+      if (image == null) return;
+      final capture = await camera.analyzeImage(image.path);
+      final value = capture?.barcodes
+          .map((barcode) => barcode.rawValue)
+          .whereType<String>()
+          .firstOrNull;
+      if (!mounted) return;
+      if (value == null) {
+        previewMessage(context, 'No QR code was found in that photo.');
+      } else {
+        await _preview(value);
+      }
+    } catch (_) {
+      if (mounted) {
+        previewMessage(context, 'That photo could not be read. Try another one.');
+      }
+    }
+  }
+
+  Future<void> _toggleTorch() async {
+    final camera = _camera;
+    if (camera == null) {
+      previewMessage(context, 'The camera is off in this preview.');
+      return;
+    }
+    try {
+      await camera.toggleTorch();
+      if (mounted) setState(() => _torch = !_torch);
+    } catch (_) {
+      if (mounted) previewMessage(context, 'This camera has no flash.');
+    }
+  }
+
+  Widget _cameraError(MobileScannerException error) => Container(
+    color: Colors.black,
+    padding: const EdgeInsets.all(20),
+    alignment: Alignment.center,
+    child: Text(
+      error.errorCode == MobileScannerErrorCode.permissionDenied
+          ? 'Allow camera access in your phone settings, or enter the code below.'
+          : 'The camera could not start. Enter the code below instead.',
+      textAlign: TextAlign.center,
+      style: const TextStyle(color: AndazColors.cream, fontSize: 12, height: 1.6),
     ),
   );
   Future<void> _enter() async {
@@ -49,7 +147,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                 autofocus: true,
                 decoration: const InputDecoration(
                   labelText: 'Verification code',
-                  hintText: 'ANDAZ-VERIFY-IVORY',
+                  hintText: 'ANDAZ-VERIFY:...',
                 ),
                 validator: (v) =>
                     v == null || v.trim().isEmpty ? 'Enter a code' : null,
@@ -85,7 +183,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
             const EditorialHeading('Example codes', size: 28),
             const SizedBox(height: 12),
             const Text(
-              'Gallery and camera decoding are not connected. Choose a local fixture to preview a result.',
+              'The camera is off in this preview. Choose an example code.',
               style: TextStyle(fontSize: 12, height: 1.7),
             ),
             ...[
@@ -122,12 +220,9 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
       title: const Text('Verify product', style: TextStyle(fontSize: 18)),
       actions: [
         IconButton(
-          tooltip: 'Flash unavailable',
-          onPressed: () => previewMessage(
-            context,
-            'Camera and flash are not connected yet.',
-          ),
-          icon: const Icon(Icons.flash_off),
+          tooltip: _torch ? 'Turn flash off' : 'Turn flash on',
+          onPressed: _toggleTorch,
+          icon: Icon(_torch ? Icons.flash_on : Icons.flash_off),
         ),
       ],
     ),
@@ -152,8 +247,10 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      const Text(
-                        'Camera is not connected yet',
+                      Text(
+                        _camera == null
+                            ? 'Camera preview is off'
+                            : 'Point your camera at the ANDAZ tag',
                         style: TextStyle(
                           color: AndazColors.cream,
                           fontSize: 12,
@@ -167,8 +264,18 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                           borderRadius: BorderRadius.circular(24),
                         ),
                         child: CustomPaint(
-                          painter: const _ScannerCorners(),
-                          child: Stack(
+                          foregroundPainter: const _ScannerCorners(),
+                          child: _camera != null
+                              ? ClipRRect(
+                                  borderRadius: BorderRadius.circular(24),
+                                  child: MobileScanner(
+                                    controller: _camera,
+                                    onDetect: _onDetect,
+                                    errorBuilder: (context, error) =>
+                                        _cameraError(error),
+                                  ),
+                                )
+                              : Stack(
                             alignment: Alignment.center,
                             children: [
                               Icon(
@@ -198,7 +305,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                       ),
                       const SizedBox(height: 10),
                       const Text(
-                        'Use a sample or enter a code to explore the interface.\nThis does not establish real product authenticity.',
+                        'Every ANDAZ garment carries a QR tag linked to its catalog record.\nNo tag to scan? Enter the code printed under it.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: AndazColors.gold,
@@ -223,7 +330,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                                   color: AndazColors.muted,
                                 ),
                               ),
-                              onPressed: _samples,
+                              onPressed: _fromGallery,
                               icon: const Icon(
                                 Icons.photo_library_outlined,
                                 size: 19,
@@ -259,7 +366,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                         onPressed: () =>
                             showVerificationHistory(context, widget.store),
                         child: const Text(
-                          'Recent verification previews',
+                          'Recent verifications',
                           style: TextStyle(
                             color: AndazColors.gold,
                             fontSize: 12,

@@ -8,6 +8,7 @@ import '../services/product_repository.dart';
 import '../services/order_repository.dart';
 import '../services/product_photo_service.dart';
 import '../services/profile_repository.dart';
+import '../utils/qr_codes.dart';
 
 import 'package:flutter/foundation.dart';
 
@@ -962,10 +963,7 @@ class DemoStore extends ChangeNotifier {
   DemoVerification previewVerification(String input) {
     final code = input.trim().toUpperCase();
     final result = !includeFixtures
-        ? DemoVerification(
-            code: code,
-            status: DemoVerificationStatus.unavailable,
-          )
+        ? _verifyCatalogTag(input)
         : switch (code) {
             'ANDAZ-VERIFY-IVORY' => DemoVerification(
               code: code,
@@ -990,6 +988,35 @@ class DemoStore extends ChangeNotifier {
     if (_verifications.length > 20) _verifications.removeAt(0);
     notifyListeners();
     return result;
+  }
+
+  /// Checks a scanned ANDAZ tag against the live product catalog.
+  DemoVerification _verifyCatalogTag(String input) {
+    final raw = input.trim();
+    final shown = raw.length > 90 ? '${raw.substring(0, 90)}...' : raw;
+    final productId = productIdFromQr(raw);
+    if (productId == null) {
+      return DemoVerification(
+        code: shown,
+        status: DemoVerificationStatus.invalid,
+      );
+    }
+    if (productRepository == null || catalogLoading || catalogError != null) {
+      return DemoVerification(
+        code: shown,
+        status: DemoVerificationStatus.unavailable,
+      );
+    }
+    final listed = _catalog.any((p) => p.id == productId);
+    return DemoVerification(
+      code: shown,
+      status: !listed
+          ? DemoVerificationStatus.invalid
+          : hiddenPreviewProducts.contains(productId)
+          ? DemoVerificationStatus.revoked
+          : DemoVerificationStatus.verified,
+      productId: listed ? productId : null,
+    );
   }
 
   void setNotifications(bool enabled) {

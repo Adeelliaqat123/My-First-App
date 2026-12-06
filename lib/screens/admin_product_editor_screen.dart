@@ -4,6 +4,9 @@ import '../services/product_repository.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+
+import '../utils/qr_codes.dart';
 
 import '../data/demo_store.dart';
 import '../widgets/brand_ui.dart';
@@ -440,9 +443,26 @@ class _AdminProductEditorScreenState extends State<AdminProductEditorScreen> {
                             color: AndazColors.muted,
                           ),
                         ),
+                        if (widget.product != null) ...[
+                          const SizedBox(height: 14),
+                          Center(
+                            child: Container(
+                              // QR codes need a light background to scan.
+                              color: Colors.white,
+                              padding: const EdgeInsets.all(10),
+                              child: QrImageView(
+                                data: productQrPayload(widget.product!.id),
+                                size: 170,
+                                backgroundColor: Colors.white,
+                                semanticsLabel:
+                                    'QR tag for ${widget.product!.name}',
+                              ),
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 10),
                         const Text(
-                          'This editor cannot issue trusted authenticity records or sign QR codes.',
+                          'Print this tag and attach it to the garment. Scanning it in the Verify tab checks the product against the live ANDAZ catalog.',
                           style: TextStyle(
                             fontSize: 10,
                             height: 1.7,
@@ -454,18 +474,20 @@ class _AdminProductEditorScreenState extends State<AdminProductEditorScreen> {
                               ? null
                               : () async {
                                   await Clipboard.setData(
-                                    ClipboardData(text: widget.product!.id),
+                                    ClipboardData(
+                                      text: productQrPayload(widget.product!.id),
+                                    ),
                                   );
                                   if (context.mounted) {
                                     previewMessage(
                                       context,
-                                      'Product ID copied. This is not a verification token.',
+                                      'Verification code copied.',
                                     );
                                   }
                                 },
                           icon: const Icon(Icons.copy, size: 15),
                           label: const Text(
-                            'Copy product ID',
+                            'Copy verification code',
                             style: TextStyle(fontSize: 11),
                           ),
                         ),

@@ -25,6 +25,11 @@ class VerificationResultScreen extends StatelessWidget {
         .where((p) => p.id == result.productId)
         .firstOrNull;
     final (icon, title, detail) = switch (result.status) {
+      DemoVerificationStatus.verified => (
+        Icons.verified_user_outlined,
+        'Authentic ANDAZ product',
+        'This tag matches a product in the official ANDAZ catalog. Check that the garment matches the photo and details below.',
+      ),
       DemoVerificationStatus.sampleMatch => (
         Icons.verified_user_outlined,
         'Local record found',
@@ -32,18 +37,18 @@ class VerificationResultScreen extends StatelessWidget {
       ),
       DemoVerificationStatus.invalid => (
         Icons.help_outline,
-        'No local match',
-        'This code is unknown or malformed. Try one of the supplied sample codes.',
+        'No match found',
+        'This code is not an ANDAZ product tag, or the product is not in our catalog. Check that you scanned the ANDAZ tag.',
       ),
       DemoVerificationStatus.revoked => (
         Icons.block_outlined,
-        'Revoked local record',
-        'This local sample record is marked revoked. Do not treat it as a valid authenticity result.',
+        'No longer listed',
+        'This tag belongs to a product ANDAZ no longer sells. Do not treat it as a valid authenticity result.',
       ),
       DemoVerificationStatus.unavailable => (
         Icons.cloud_off_outlined,
         'Verification unavailable',
-        'Verification service is currently unavailable. No verification request was completed.',
+        'The ANDAZ catalog could not be reached. Check your connection and scan again.',
       ),
     };
     return Scaffold(
