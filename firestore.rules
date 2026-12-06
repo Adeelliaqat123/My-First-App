@@ -12,22 +12,29 @@ service cloud.firestore {
     }
     // A customer may only lower stock, and only in the same write that
     // creates their new order (see FirestoreOrderRepository.create).
-    function reservesStockForNewOrder() {
+    // The stock must drop by exactly the quantity that order reserves for
+    // this product, at the current catalog price.
+    function reservesStockForNewOrder(productId) {
       let orderPath = /databases/$(database)/documents/orders/$(request.resource.data.lastOrderId);
+      let reservations = getAfter(orderPath).data.reservations;
       return request.auth != null
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stockQuantity', 'lastOrderId'])
         && request.resource.data.lastOrderId is string
         && request.resource.data.stockQuantity is int
         && request.resource.data.stockQuantity >= 0
-        && request.resource.data.stockQuantity < resource.data.stockQuantity
         && !exists(orderPath)
         && existsAfter(orderPath)
-        && getAfter(orderPath).data.userId == request.auth.uid;
+        && getAfter(orderPath).data.userId == request.auth.uid
+        && productId in reservations
+        && reservations[productId].quantity is int
+        && reservations[productId].quantity > 0
+        && request.resource.data.stockQuantity == resource.data.stockQuantity - reservations[productId].quantity
+        && reservations[productId].unitPrice == resource.data.price;
     }
     match /products/{productId} {
       allow read: if request.auth != null;
       allow create, delete: if isAdmin();
-      allow update: if isAdmin() || reservesStockForNewOrder();
+      allow update: if isAdmin() || reservesStockForNewOrder(productId);
     }
     function owns(userId) {
       return request.auth != null && request.auth.uid == userId;
@@ -63,16 +70,18 @@ service cloud.firestore {
       allow create, update: if owns(userId) && validCart(request.resource.data);
     }
     function validOrder(data) {
-      return data.keys().hasOnly(['userId', 'status', 'createdAt', 'shippingFee', 'subtotal', 'total', 'paymentMethod', 'delivery', 'items'])
+      return data.keys().hasOnly(['userId', 'status', 'createdAt', 'shippingFee', 'subtotal', 'total', 'paymentMethod', 'delivery', 'items', 'reservations'])
         && data.userId == request.auth.uid
         && data.status == 'pending'
         && data.createdAt is timestamp
-        && data.shippingFee is int && data.shippingFee >= 0
+        && data.shippingFee in [0, 250, 500]
         && data.subtotal is int && data.subtotal > 0
         && data.total == data.subtotal + data.shippingFee
         && data.paymentMethod == 'Cash on Delivery'
         && data.delivery is map
-        && data.items is list && data.items.size() > 0 && data.items.size() <= 50;
+        && data.items is list && data.items.size() > 0 && data.items.size() <= 50
+        && data.reservations is map
+        && data.reservations.size() > 0 && data.reservations.size() <= data.items.size();
     }
     // Customers create and read their own orders; only admins change status.
     match /orders/{orderId} {

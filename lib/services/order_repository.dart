@@ -137,6 +137,17 @@ Map<String, dynamic> orderToMap(DemoOrder order, String uid) => {
   'subtotal': order.subtotal,
   'total': order.total,
   'paymentMethod': order.paymentMethod,
+  // Per product: the stock it takes and the price paid. The security rules
+  // compare these with the catalog when stock is reserved.
+  'reservations': {
+    for (final entry in orderQuantities(order).entries)
+      entry.key: {
+        'quantity': entry.value,
+        'unitPrice': order.items
+            .firstWhere((item) => item.productId == entry.key)
+            .unitPrice,
+      },
+  },
   'delivery': {
     'name': order.delivery.name,
     'email': order.delivery.email,

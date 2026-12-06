@@ -47,6 +47,10 @@ void main() {
     expect(map['userId'], 'customer-1');
     expect(map['status'], 'pending');
     expect(map['total'], order.total);
+    final product = store.products.first;
+    expect(map['reservations'], {
+      product.id: {'quantity': 2, 'unitPrice': product.amount},
+    });
     final parsed = orderFromMap(order.id, map);
     expect(parsed.id, order.id);
     expect(parsed.total, order.total);
