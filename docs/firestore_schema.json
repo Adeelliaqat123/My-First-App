@@ -59,7 +59,7 @@
       "productId": "string", "selectedSize": "string", "quantity": "int 1-99", "updatedAt": "timestamp"
     },
     "wishlist/{productId}": { "productId": "string", "updatedAt": "timestamp" },
-    "devices/{fcmToken}": { "platform": "string", "offers": "bool", "updatedAt": "timestamp" }
+    "devices/{fcmInstallationId}": { "platform": "string", "offers": "bool", "updatedAt": "timestamp" }
   },
   "_local_device_storage (shared_preferences)": {
     "andaz.shopping.v1.{project}.{uid}": "bag, favourites and pending sync outbox (JSON)",

@@ -119,19 +119,7 @@ class NotificationService {
       if (pushEnabled) {
         final settings = await messaging.requestPermission();
         if (settings.authorizationStatus == AuthorizationStatus.denied) return;
-        final token = await messaging.getToken();
-        if (token != null) {
-          await FirebaseFirestore.instance
-              .collection('users')
-              .doc(uid)
-              .collection('devices')
-              .doc(token)
-              .set({
-                'platform': defaultTargetPlatform.name,
-                'offers': offersEnabled,
-                'updatedAt': FieldValue.serverTimestamp(),
-              });
-        }
+        unawaited(_saveDevice(messaging, uid, offersEnabled));
       }
       if (pushEnabled && offersEnabled) {
         await messaging.subscribeToTopic(offersTopic);
@@ -140,6 +128,34 @@ class NotificationService {
       }
     } catch (error) {
       debugPrint('Notification preferences not applied: $error');
+    }
+  }
+
+  /// Registers this phone with FCM and stores its installation ID, so a
+  /// future server function can message it directly.
+  Future<void> _saveDevice(
+    FirebaseMessaging messaging,
+    String uid,
+    bool offersEnabled,
+  ) async {
+    try {
+      final registered = messaging.onRegistered.first.timeout(
+        const Duration(seconds: 20),
+      );
+      await messaging.register();
+      final id = await registered;
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .collection('devices')
+          .doc(id)
+          .set({
+            'platform': defaultTargetPlatform.name,
+            'offers': offersEnabled,
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
+    } catch (error) {
+      debugPrint('Device not registered for messaging: $error');
     }
   }
 

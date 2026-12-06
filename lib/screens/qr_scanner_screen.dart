@@ -10,7 +10,6 @@ import '../data/demo_store.dart';
 import '../utils/app_features.dart';
 import '../widgets/brand_ui.dart';
 import '../widgets/reference_ui.dart';
-import '../widgets/shopping_ui.dart';
 import 'verification_result_screen.dart';
 
 class QrScannerScreen extends StatefulWidget {
