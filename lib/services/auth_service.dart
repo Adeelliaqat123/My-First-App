@@ -1,5 +1,6 @@
 import 'shopping_repository.dart';
 import 'product_repository.dart';
+import 'order_repository.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -23,6 +24,7 @@ abstract class AuthService {
   Stream<bool> adminAccess(String uid);
   ProductRepository? get productRepository;
   ShoppingRepository? shoppingRepository(String uid);
+  OrderRepository? orderRepository(String uid, {required bool admin});
   Future<void> signIn(String email, String password, {required bool remember});
   Future<void> signUp(String name, String email, String password);
   Future<void> resetPassword(String email);
@@ -47,6 +49,9 @@ class FirebaseAuthService implements AuthService {
   @override
   ShoppingRepository shoppingRepository(String uid) =>
       FirestoreShoppingRepository(uid);
+  @override
+  OrderRepository orderRepository(String uid, {required bool admin}) =>
+      FirestoreOrderRepository(uid: uid, admin: admin);
   FirebaseAuth get _auth => FirebaseAuth.instance;
   @override
   Stream<bool> adminAccess(String uid) => FirebaseFirestore.instance

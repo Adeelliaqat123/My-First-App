@@ -39,6 +39,16 @@ class DemoDeliveryAddress {
 
 /// Immutable snapshots keep a demo order independent of later bag changes.
 class DemoOrderItem {
+  /// Rebuilds a saved order line from the database.
+  const DemoOrderItem.restore({
+    required this.productId,
+    required this.name,
+    required this.image,
+    required this.color,
+    required this.size,
+    required this.unitPrice,
+    required this.quantity,
+  });
   DemoOrderItem.fromCart(DemoCartItem item)
     : productId = item.product.id,
       name = item.product.name,

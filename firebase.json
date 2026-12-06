@@ -1,1 +1,25 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"andaz-development","appId":"1:609152003385:android:f66bdd5a11521d10ab8ce8","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"andaz-development","configurations":{"android":"1:609152003385:android:f66bdd5a11521d10ab8ce8","web":"1:609152003385:web:1ff93d5f8879caf4ab8ce8"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "andaz-development",
+          "appId": "1:609152003385:android:f66bdd5a11521d10ab8ce8",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "andaz-development",
+          "configurations": {
+            "android": "1:609152003385:android:f66bdd5a11521d10ab8ce8",
+            "web": "1:609152003385:web:1ff93d5f8879caf4ab8ce8"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}

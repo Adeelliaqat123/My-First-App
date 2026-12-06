@@ -32,6 +32,30 @@ service cloud.firestore {
       allow read, delete: if owns(userId);
       allow create, update: if owns(userId) && validCart(request.resource.data);
     }
+    function validOrder(data) {
+      return data.keys().hasOnly(['userId', 'status', 'createdAt', 'shippingFee', 'subtotal', 'total', 'paymentMethod', 'delivery', 'items'])
+        && data.userId == request.auth.uid
+        && data.status == 'pending'
+        && data.createdAt is timestamp
+        && data.shippingFee is int && data.shippingFee >= 0
+        && data.subtotal is int && data.subtotal > 0
+        && data.total == data.subtotal + data.shippingFee
+        && data.paymentMethod == 'Cash on Delivery'
+        && data.delivery is map
+        && data.items is list && data.items.size() > 0 && data.items.size() <= 50;
+    }
+    // Customers create and read their own orders; only admins change status.
+    match /orders/{orderId} {
+      allow get, list: if request.auth != null
+        && (isAdmin() || resource.data.userId == request.auth.uid);
+      allow create: if request.auth != null
+        && orderId.matches('AND-[0-9]{6}-[A-Z0-9]{6}')
+        && validOrder(request.resource.data);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.status in ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'];
+      allow delete: if false;
+    }
     match /users/{userId}/wishlist/{productId} {
       allow read, delete: if owns(userId);
       allow create, update: if owns(userId)

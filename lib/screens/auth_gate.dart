@@ -173,6 +173,11 @@ class _AccountAccessState extends State<_AccountAccess> {
         if (repository != null) _store.connectCatalog(repository);
         final shopping = widget.service.shoppingRepository(widget.user.uid);
         if (shopping != null) unawaited(_store.connectShopping(shopping));
+        final orders = widget.service.orderRepository(
+          widget.user.uid,
+          admin: allowed,
+        );
+        if (orders != null) _store.connectOrders(orders);
       }
       if (allowed) return AdminDashboardScreen(store: _store);
       return HomeScreen(

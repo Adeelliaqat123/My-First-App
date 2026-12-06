@@ -5,6 +5,7 @@ import '../services/product_image_cleanup.dart';
 import 'dart:async';
 
 import '../services/product_repository.dart';
+import '../services/order_repository.dart';
 
 import 'package:flutter/foundation.dart';
 
@@ -229,6 +230,43 @@ class DemoStore extends ChangeNotifier {
   }
 
   ProductRepository? productRepository;
+
+  // Orders: Firestore-backed when connected, in-memory otherwise (tests/preview).
+  OrderRepository? orderRepository;
+  StreamSubscription<List<DemoOrder>>? _orderSubscription;
+  bool ordersLoading = false;
+  String? orderError;
+
+  /// Replaces the in-memory order list with live orders from the repository.
+  void connectOrders(OrderRepository repository) {
+    orderRepository = repository;
+    _orderSubscription?.cancel();
+    ordersLoading = true;
+    orderError = null;
+    _orderSubscription = repository.watch().listen(
+      (orders) {
+        if (_disposed) return;
+        _orders
+          ..clear()
+          ..addAll(orders);
+        ordersLoading = false;
+        orderError = null;
+        notifyListeners();
+      },
+      onError: (Object error) {
+        if (_disposed) return;
+        ordersLoading = false;
+        orderError = orderErrorMessage(error);
+        notifyListeners();
+      },
+    );
+  }
+
+  void _reportOrderError(Object error) {
+    if (_disposed) return;
+    orderError = orderErrorMessage(error);
+    notifyListeners();
+  }
   StreamSubscription<List<CatalogRecord>>? _catalogSubscription;
   bool catalogLoading = false;
   String? catalogError;
@@ -406,6 +444,7 @@ class DemoStore extends ChangeNotifier {
     _shopping?.removeListener(_restoreShopping);
     _shopping?.dispose();
     _catalogSubscription?.cancel();
+    _orderSubscription?.cancel();
     super.dispose();
   }
 
@@ -488,6 +527,12 @@ class DemoStore extends ChangeNotifier {
       shippingFee: o.shippingFee,
       status: status,
     );
+    final repository = orderRepository;
+    if (repository != null) {
+      unawaited(
+        repository.updateStatus(id, status).catchError(_reportOrderError),
+      );
+    }
     if (notifyCustomer && notificationsEnabled && orderUpdatesEnabled) {
       _notices.insert(
         0,
@@ -663,13 +708,20 @@ class DemoStore extends ChangeNotifier {
       throw ArgumentError('Check your delivery details.');
     }
     final order = DemoOrder(
-      id: 'AND-${(_orders.length + 1).toString().padLeft(4, '0')}',
+      id:
+          orderRepository?.newId() ??
+          'AND-${(_orders.length + 1).toString().padLeft(4, '0')}',
       createdAt: DateTime.now(),
       items: _cart.map(DemoOrderItem.fromCart).toList(),
       delivery: delivery,
       shippingFee: shipping + (express ? 250 : 0),
     );
     _orders.add(order);
+    final repository = orderRepository;
+    if (repository != null) {
+      // Firestore keeps the write on the device and sends it when online.
+      unawaited(repository.create(order).catchError(_reportOrderError));
+    }
     if (orderUpdatesEnabled) {
       _notices.insert(
         0,
