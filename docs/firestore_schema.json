@@ -1,0 +1,76 @@
+{
+  "_about": "ANDAZ Cloud Firestore data model. Security rules: firestore.rules. Types: string, int, bool, timestamp, map, array.",
+  "admins/{uid}": {
+    "_access": "read own document only; written in the Firebase Console",
+    "enabled": "bool - true grants the admin dashboard"
+  },
+  "products/{productId}": {
+    "_access": "read: signed-in users; write: admins; customers may only lower stockQuantity in the same write that creates their order",
+    "name": "string (3+ chars)",
+    "description": "string",
+    "category": "string - Women | Men | Kids",
+    "price": "int - PKR",
+    "imagePath": "string - Supabase public URL or bundled asset path",
+    "availableSizes": "array<string>",
+    "color": "string",
+    "tag": "string?",
+    "stockQuantity": "int >= 0",
+    "isActive": "bool - false hides from customers",
+    "lastOrderId": "string? - last order that reserved stock",
+    "pendingImageCleanupUrls": "array<string>? - replaced images awaiting deletion",
+    "createdAt": "timestamp",
+    "updatedAt": "timestamp"
+  },
+  "orders/{orderId}": {
+    "_id": "AND-YYMMDD-XXXXXX, e.g. AND-261207-K3QZ7M",
+    "_access": "create/read: owner; read all + update status: admins; delete: nobody",
+    "userId": "string - Firebase uid of the customer",
+    "status": "string - pending | confirmed | shipped | delivered | cancelled",
+    "createdAt": "timestamp",
+    "updatedAt": "timestamp? - set when the admin changes status",
+    "paymentMethod": "string - Cash on Delivery",
+    "shippingFee": "int - 0 | 250 | 500",
+    "subtotal": "int",
+    "total": "int - subtotal + shippingFee",
+    "delivery": {
+      "name": "string", "email": "string", "phone": "string",
+      "line": "string", "city": "string", "province": "string", "postalCode": "string"
+    },
+    "items": [
+      {
+        "productId": "string", "name": "string", "image": "string", "color": "string",
+        "size": "string", "unitPrice": "int", "quantity": "int"
+      }
+    ],
+    "reservations": {
+      "{productId}": { "quantity": "int - stock taken", "unitPrice": "int - must equal products.price" }
+    }
+  },
+  "users/{uid}": {
+    "_access": "owner only",
+    "name": "string (1-80)",
+    "contactEmail": "string",
+    "phone": "string",
+    "address": "string",
+    "photoUrl": "string? - Supabase avatars/{uid}/avatar",
+    "updatedAt": "timestamp",
+    "cart/{lineId}": {
+      "_id": "base64url of [productId, size]",
+      "productId": "string", "selectedSize": "string", "quantity": "int 1-99", "updatedAt": "timestamp"
+    },
+    "wishlist/{productId}": { "productId": "string", "updatedAt": "timestamp" },
+    "devices/{fcmToken}": { "platform": "string", "offers": "bool", "updatedAt": "timestamp" }
+  },
+  "_local_device_storage (shared_preferences)": {
+    "andaz.shopping.v1.{project}.{uid}": "bag, favourites and pending sync outbox (JSON)",
+    "andaz.settings.theme": "light | dark | system",
+    "andaz.settings.textSize": "small | standard | large",
+    "andaz.settings.currency": "USD | GBP | EUR | AED | SAR | OFF",
+    "andaz.settings.notifications / orderUpdates / offers": "bool",
+    "andaz.imageCleanup.{host}.{uid}": "admin image deletion retry queue"
+  },
+  "_supabase_storage": {
+    "product-images/{adminUid}/{timestamp}.jpg|png": "product photos (admin upload only)",
+    "avatars/{uid}/avatar": "profile photos (each user writes only their own folder)"
+  }
+}

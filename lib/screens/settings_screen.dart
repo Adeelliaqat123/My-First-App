@@ -95,7 +95,7 @@ class SettingsScreen extends StatelessWidget {
                       style: TextStyle(fontSize: 13),
                     ),
                     subtitle: const Text(
-                      'Live exchange rates · open.er-api.com',
+                      'Rates by Exchange Rate API (open.er-api.com)',
                       style: TextStyle(fontSize: 10),
                     ),
                     trailing: DropdownButton<String>(
