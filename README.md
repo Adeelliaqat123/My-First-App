@@ -27,17 +27,16 @@ notifies the customer.
 
 1. [Features](#1-features)
 2. [Screens](#2-screens)
-3. [Screenshots](#3-screenshots)
-4. [How it works](#4-how-it-works)
-5. [Installation](#5-installation)
-6. [How to run](#6-how-to-run)
-7. [Firebase and Supabase setup](#7-firebase-and-supabase-setup)
-8. [Dependencies](#8-dependencies)
-9. [Project structure](#9-project-structure)
-10. [Testing](#10-testing)
-11. [Known issues and limitations](#11-known-issues-and-limitations)
-12. [Future enhancements](#12-future-enhancements)
-13. [Credits and references](#13-credits-and-references)
+3. [How it works](#3-how-it-works)
+4. [Installation](#4-installation)
+5. [How to run](#5-how-to-run)
+6. [Firebase and Supabase setup](#6-firebase-and-supabase-setup)
+7. [Dependencies](#7-dependencies)
+8. [Project structure](#8-project-structure)
+9. [Testing](#9-testing)
+10. [Known issues and limitations](#10-known-issues-and-limitations)
+11. [Future enhancements](#11-future-enhancements)
+12. [Credits and references](#12-credits-and-references)
 
 ---
 
@@ -118,21 +117,7 @@ customer Home or the admin Dashboard.
 
 ---
 
-## 3. Screenshots
-
-Screen designs and screenshots are in [`docs/designs/`](docs/designs/).
-
-<!--
-Add screenshots here once they are in docs/designs/, for example:
-
-| Splash | Login | Home | Shop |
-|---|---|---|---|
-| ![](docs/designs/01-splash.png) | ![](docs/designs/02-login.png) | ![](docs/designs/04-home.png) | ![](docs/designs/05-products.png) |
--->
-
----
-
-## 4. How it works
+## 3. How it works
 
 ```mermaid
 flowchart LR
@@ -191,7 +176,7 @@ returns.
 
 ---
 
-## 5. Installation
+## 4. Installation
 
 **Requirements**
 
@@ -210,7 +195,7 @@ flutter pub get
 
 ---
 
-## 6. How to run
+## 5. How to run
 
 ```bash
 flutter devices                 # find your phone or emulator
@@ -235,7 +220,7 @@ drives (for example `E:` and `C:`), Kotlin's incremental build cache fails.
 
 ---
 
-## 7. Firebase and Supabase setup
+## 6. Firebase and Supabase setup
 
 1. **Firebase project.** Create a project and add an Android app with package
    `com.example.andaz_store`. Run `flutterfire configure`, which creates
@@ -262,7 +247,7 @@ is in this repository.
 
 ---
 
-## 8. Dependencies
+## 7. Dependencies
 
 | Package | Purpose |
 |---|---|
@@ -282,7 +267,7 @@ is in this repository.
 
 ---
 
-## 9. Project structure
+## 8. Project structure
 
 ```
 lib/
@@ -316,9 +301,9 @@ lib/
     ├── image_helpers.dart        Web or bundled image selection
     └── app_features.dart         Turns off camera, network and connectivity in tests
 
-test/                             Unit and widget tests (see section 10)
+test/                             Unit and widget tests (see section 9)
 integration_test/                 Opens all 25 screens on a device, portrait and landscape
-docs/                             Firestore schema, test report, Supabase SQL, designs
+docs/                             Firestore schema, test report, Supabase SQL
 android/                          Android project (permissions, Firebase config, build settings)
 firestore.rules                   Firestore security rules
 ```
@@ -329,7 +314,7 @@ provides the auth service.
 
 ---
 
-## 10. Testing
+## 9. Testing
 
 **Automated tests**
 
@@ -357,7 +342,7 @@ a bug log is in [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md).
 
 ---
 
-## 11. Known issues and limitations
+## 10. Known issues and limitations
 
 - **Order notifications** reach the customer while the app is open or in the
   background. Reaching a fully closed app needs a server function (Firebase Cloud
@@ -373,7 +358,7 @@ a bug log is in [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md).
 
 ---
 
-## 12. Future enhancements
+## 11. Future enhancements
 
 - Cloud Function to price orders on the server and push order updates to closed apps
 - Online payments (JazzCash, Easypaisa, cards) with receipts
@@ -384,7 +369,7 @@ a bug log is in [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md).
 
 ---
 
-## 13. Credits and references
+## 12. Credits and references
 
 - **Developer:** Adeel Liaqat, BS Computer Science, Forman Christian College
   (A Chartered University), Lahore. Mobile App Development semester project.
@@ -393,4 +378,4 @@ a bug log is in [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md).
 - [Supabase Flutter reference](https://supabase.com/docs/reference/dart)
 - [ExchangeRate-API open access](https://www.exchangerate-api.com/docs/free): "Rates by Exchange Rate API"
 - Fonts: Cormorant Garamond and Manrope, SIL Open Font License (see `assets/fonts/`)
-- Packages from [pub.dev](https://pub.dev), listed in section 8
+- Packages from [pub.dev](https://pub.dev), listed in section 7
