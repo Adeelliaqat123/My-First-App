@@ -50,3 +50,4 @@ app.*.map.json
 # Local files (not part of the submission)
 _local_notes/
 Claude outputs/
+.vscode/
